@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Role {
+  USER
+  ADMIN
+  SUPERADMIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(USER)
+  nip          String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  halaqohs Halaqoh[] @relation("UstadzHalaqoh")
+}
+
+model SchoolReportConfig {
+  id               String   @id @default(cuid())
+  semester         String   @default("(1) Ganjil")
+  tahunAjaran      String   @default("2026 / 2027")
+  tanggalRapor     String   @default("Berebes, 20 Desember 2026")
+  kepalaLptq       String   @default("Ahmad Mujahidin S.Pd.I")
+  kepalaSekolah    String   @default("Nurhasan Andi Permana S.Pd.I")
+  nipKepalaSekolah String   @default("NIP.197604062005011002")
+  isActive         Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  reports TahfidzReport[]
+}
+
+model Halaqoh {
+  id        String   @id @default(cuid())
+  nama      String
+  kelompok  String   @default("Kelas 1A")
+  targetJuz String   @default("Juz 30")
+  ustadzId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ustadz  User?           @relation("UstadzHalaqoh", fields: [ustadzId], references: [id], onDelete: SetNull)
+  santris Santri[]
+  reports TahfidzReport[]
+}
+
+// 17 kolom Data Siswa sesuai CSV
+model Santri {
+  id              String   @id @default(cuid())
+  nisn            String   @unique
+  nama            String
+  nik             String?
+  tempatLahir     String?
+  tanggalLahir    String?
+  tingkatRombel   String   @default("Kelas 1 - kelas 1 A")
+  umur            String?
+  status          String   @default("Aktif")
+  jenisKelamin    String   @default("Laki-laki")
+  alamat          String?  @db.Text
+  noTelepon       String?
+  kebutuhanKhusus String?
+  disabilitas     String?
+  nomorKipPip     String?
+  namaAyah        String?
+  namaIbu         String?
+  namaWali        String?
+  halaqohId       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  halaqoh Halaqoh?        @relation(fields: [halaqohId], references: [id], onDelete: SetNull)
+  reports TahfidzReport[]
+}
+
+// Gabungan A. Tilawah, B. Nilai Tahfidz, C. Nilai Tasmi', dan Absensi & Adab sesuai CSV
+model TahfidzReport {
+  id        String  @id @default(cuid())
+  santriId  String
+  configId  String
+  halaqohId String?
+
+  // A. Tilawah (Tartili)
+  tilawahCapaianJilid Int     @default(1)
+  tilawahCapaianHal   Int     @default(1)
+  tilawahTargetJilid  Int     @default(2)
+  tilawahTargetHal    Int     @default(1)
+  tilawahNilaiDasar   Int     @default(90)
+  tilawahPoin         Int     @default(0)
+  tilawahNilaiAkhir   Int     @default(90)
+  tilawahCatatan      String  @db.Text
+
+  // B. Nilai Tahfidz (Rekap)
+  tahfidzTargetSurat Int     @default(12)
+  tahfidzPendapatan  Int     @default(0)
+  tahfidzPoinTarget  Int     @default(100)
+  tahfidzJumlah      Int     @default(0)
+  tahfidzRataRata    Float   @default(0)
+  tahfidzTotal       Int     @default(0)
+  tahfidzPredikat    String  @default("-")
+
+  // C. Nilai Tasmi'
+  tasmiTanggal  String @default("-")
+  tasmiJuz      String @default("30")
+  tasmiNilai    Int    @default(0)
+  tasmiJumlah   Int    @default(0)
+  tasmiRataRata Float  @default(0)
+  tasmiPredikat String @default("-")
+
+  // Rekap Akhir Cetak Rapor
+  rataRataAkhir Float  @default(0)
+  predikatAkhir String @default("-")
+
+  // Absensi (Ijin, Sakit, Alfa) & Adab (SB / B / PB)
+  absenIjin   Int    @default(0)
+  absenSakit  Int    @default(0)
+  absenAlfa   Int    @default(0)
+  adabPredikat String @default("B")
+  adabCatatan String @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  santri     Santri             @relation(fields: [santriId], references: [id], onDelete: Cascade)
+  config     SchoolReportConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
+  halaqoh    Halaqoh?           @relation(fields: [halaqohId], references: [id], onDelete: SetNull)
+  surahItems SurahScore[]
+
+  @@unique([santriId, configId])
+}
+
+// Nilai per-surat untuk B. Nilai Tahfidz dan/atau C. Tasmi'
+model SurahScore {
+  id        String @id @default(cuid())
+  reportId  String
+  kategori  String @default("TAHFIDZ") // TAHFIDZ | TASMI
+  urutan    Int    @default(1)
+  juz       Int    @default(30)
+  namaSurah String
+  nilai     Int    @default(0)
+  predikat  String @default("-")
+
+  report TahfidzReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+}

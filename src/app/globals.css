@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fffdf5;
+  --foreground: #111827;
+  --memphis-yellow: #ffd166;
+  --memphis-coral: #ff6b6b;
+  --memphis-mint: #06d6a0;
+  --memphis-blue: #3a86ff;
+  --memphis-lilac: #b388eb;
+  --memphis-pink: #ff8fa3;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), monospace;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+/* Memphis dot-grid canvas */
+.memphis-bg {
+  background-color: #fffdf5;
+  background-image: radial-gradient(#111827 1.25px, transparent 1.25px);
+  background-size: 24px 24px;
+}
+
+.memphis-shadow-sm {
+  box-shadow: 3px 3px 0px 0px #000000;
+}
+
+.memphis-shadow {
+  box-shadow: 4px 4px 0px 0px #000000;
+}
+
+.memphis-shadow-lg {
+  box-shadow: 6px 6px 0px 0px #000000;
+}
+
+.memphis-press {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.memphis-press:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0px 0px #000000;
+}
+
+.memphis-press:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0px 0px #000000;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .memphis-bg {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-card {
+    box-shadow: none !important;
+    border: 2px solid #000000 !important;
+    margin: 0 !important;
+    padding: 16px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}
