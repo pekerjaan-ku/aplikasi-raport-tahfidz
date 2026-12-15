@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 
 export const SESSION_COOKIE_NAME = "tahfidz_session";
 

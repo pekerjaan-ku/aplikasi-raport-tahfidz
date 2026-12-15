@@ -1,4 +1,4 @@
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 
 export const ROLE_LABELS: Record<Role, string> = {
   USER: "Ustadz / Ustadzah",

@@ -76,14 +76,12 @@ async function InputNilaiContent() {
             tilawahTargetHal: r.tilawahTargetHal,
             tilawahNilaiDasar: r.tilawahNilaiDasar,
             tilawahPoin: r.tilawahPoin,
-            tilawahNilaiAkhir: r.tilawahNilaiAkhir,
             tilawahCatatan: r.tilawahCatatan,
             tahfidzTargetSurat: r.tahfidzTargetSurat,
             tahfidzPendapatan: r.tahfidzPendapatan,
             tahfidzPoinTarget: r.tahfidzPoinTarget,
             tahfidzJumlah: r.tahfidzJumlah,
             tahfidzRataRata: r.tahfidzRataRata,
-            tahfidzTotal: r.tahfidzTotal,
             tahfidzPredikat: r.tahfidzPredikat,
             tasmiTanggal: r.tasmiTanggal,
             tasmiJuz: r.tasmiJuz,
@@ -100,6 +98,7 @@ async function InputNilaiContent() {
               namaSurah: si.namaSurah,
               nilai: si.nilai,
               predikat: si.predikat,
+              keterangan: si.keterangan ?? "",
             })),
           }))}
         />

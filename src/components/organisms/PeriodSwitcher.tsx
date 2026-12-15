@@ -2,7 +2,7 @@
 
 import React, { useTransition } from "react";
 import { Calendar, RefreshCw } from "lucide-react";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 import { activateReportConfigAction } from "@/app/actions/config";
 
 export interface PeriodOption {

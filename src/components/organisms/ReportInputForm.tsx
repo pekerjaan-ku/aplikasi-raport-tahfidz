@@ -5,6 +5,7 @@ import { Plus, Save, Trash2 } from "lucide-react";
 import {
   addSurahScoreAction,
   deleteSurahScoreAction,
+  updateSurahKeteranganAction,
   upsertReportAction,
 } from "@/app/actions/report";
 import type { ActionResult } from "@/app/actions/config";
@@ -39,14 +40,12 @@ export interface ExistingReportData {
   tilawahTargetHal: number;
   tilawahNilaiDasar: number;
   tilawahPoin: number;
-  tilawahNilaiAkhir: number;
   tilawahCatatan: string;
   tahfidzTargetSurat: number;
   tahfidzPendapatan: number;
   tahfidzPoinTarget: number;
   tahfidzJumlah: number;
   tahfidzRataRata: number;
-  tahfidzTotal: number;
   tahfidzPredikat: string;
   tasmiTanggal: string;
   tasmiJuz: string;
@@ -63,6 +62,7 @@ export interface ExistingReportData {
     namaSurah: string;
     nilai: number;
     predikat: string;
+    keterangan: string;
   }>;
 }
 
@@ -323,6 +323,19 @@ export function ReportInputForm({
               />
             </FormField>
           </div>
+
+          <FormField
+            label="Keterangan Surat Baru (dari Ustadz/Ustadzah)"
+            htmlFor="newSurahKeterangan"
+            hint="Catatan musyrif halaqoh untuk surat yang dipilih, tampil di rapor"
+          >
+            <MemphisTextarea
+              id="newSurahKeterangan"
+              name="newSurahKeterangan"
+              rows={2}
+              placeholder="Contoh: Hafalan lancar, perlu dijaga kestabilan makhraj huruf."
+            />
+          </FormField>
         </div>
 
         {/* C. Nilai Tasmi' */}
@@ -489,6 +502,19 @@ export function ReportInputForm({
                 />
               </FormField>
             </div>
+            <div className="flex-1 min-w-[240px]">
+              <FormField
+                label="Keterangan (dari Ustadz/Ustadzah)"
+                htmlFor="quickKeterangan"
+              >
+                <MemphisTextarea
+                  id="quickKeterangan"
+                  name="keterangan"
+                  rows={2}
+                  placeholder="Catatan musyrif halaqoh untuk surat ini, tampil di rapor."
+                />
+              </FormField>
+            </div>
             <MemphisButton type="submit" variant="yellow" size="md">
               <Plus className="w-4 h-4" />
               Tambah
@@ -500,9 +526,11 @@ export function ReportInputForm({
               <thead>
                 <tr className="bg-[#FFD166] border-b-2 border-black text-xs uppercase font-bold">
                   <th className="p-2.5">No</th>
+                  <th className="p-2.5">Juz</th>
                   <th className="p-2.5">Nama Surat</th>
                   <th className="p-2.5">Nilai</th>
                   <th className="p-2.5">Predikat</th>
+                  <th className="p-2.5">Keterangan Ustadz/Ustadzah</th>
                   <th className="p-2.5 text-right">Hapus</th>
                 </tr>
               </thead>
@@ -510,7 +538,7 @@ export function ReportInputForm({
                 {currentExisting.surahItems.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={7}
                       className="p-4 text-center text-gray-500 text-xs"
                     >
                       Belum ada nilai surat tahfidz yang ditambahkan.
@@ -518,12 +546,38 @@ export function ReportInputForm({
                   </tr>
                 ) : (
                   currentExisting.surahItems.map((item, idx) => (
-                    <tr key={item.id} className="border-b border-gray-200">
+                    <tr key={item.id} className="border-b border-gray-200 align-top">
                       <td className="p-2.5 font-mono text-xs">{idx + 1}</td>
+                      <td className="p-2.5 font-mono font-bold">{item.juz}</td>
                       <td className="p-2.5 font-bold">{item.namaSurah}</td>
                       <td className="p-2.5 font-mono font-bold">{item.nilai}</td>
                       <td className="p-2.5">
                         <PredikatBadge predikat={item.predikat} />
+                      </td>
+                      <td className="p-2.5">
+                        <form
+                          action={updateSurahKeteranganAction}
+                          className="flex items-end gap-2"
+                        >
+                          <input type="hidden" name="scoreId" value={item.id} />
+                          <input
+                            type="hidden"
+                            name="reportId"
+                            value={currentExisting.id}
+                          />
+                          <div className="flex-1">
+                            <MemphisTextarea
+                              aria-label={`Keterangan ${item.namaSurah}`}
+                              name="keterangan"
+                              rows={2}
+                              defaultValue={item.keterangan}
+                              placeholder="Catatan musyrif untuk surat ini..."
+                            />
+                          </div>
+                          <MemphisButton type="submit" variant="mint" size="sm">
+                            <Save className="w-3.5 h-3.5" />
+                          </MemphisButton>
+                        </form>
                       </td>
                       <td className="p-2.5 text-right">
                         <form action={deleteSurahScoreAction}>

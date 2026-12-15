@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:push": "prisma db push",
-    "db:seed": "node prisma/seed.mjs"
+    "db:seed": "tsx prisma/seed.mjs"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",
@@ -36,6 +36,7 @@
     "eslint-config-next": "16.5.0",
     "prisma": "^7.10.1",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.16",
     "typescript": "^5"
   }
 }

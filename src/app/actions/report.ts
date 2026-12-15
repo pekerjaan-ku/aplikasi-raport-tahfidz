@@ -172,6 +172,9 @@ export async function upsertReportAction(
     const newSurahNama = String(formData.get("newSurahNama") ?? "").trim();
     const newSurahNilai = clampScore(formData.get("newSurahNilai"), 90);
     const newSurahJuz = toInt(formData.get("newSurahJuz"), 30);
+    const newSurahKeterangan = String(
+      formData.get("newSurahKeterangan") ?? ""
+    ).trim();
 
     if (newSurahNama) {
       const currentCount = await prisma.surahScore.count({
@@ -186,6 +189,7 @@ export async function upsertReportAction(
           namaSurah: newSurahNama,
           nilai: newSurahNilai,
           predikat: calculatePredikat(newSurahNilai),
+          keterangan: newSurahKeterangan || null,
         },
       });
     }
@@ -214,6 +218,7 @@ export async function addSurahScoreAction(formData: FormData): Promise<void> {
   const namaSurah = String(formData.get("namaSurah") ?? "").trim();
   const juz = toInt(formData.get("juz"), 30);
   const nilai = clampScore(formData.get("nilai"), 90);
+  const keterangan = String(formData.get("keterangan") ?? "").trim();
 
   if (!reportId || !namaSurah) return;
 
@@ -230,10 +235,30 @@ export async function addSurahScoreAction(formData: FormData): Promise<void> {
       namaSurah,
       nilai,
       predikat: calculatePredikat(nilai),
+      keterangan: keterangan || null,
     },
   });
 
   await recalculateReportTotals(reportId);
+  revalidatePath("/dashboard/input-nilai");
+  revalidatePath("/dashboard/rapor");
+  revalidatePath(`/dashboard/rapor/${reportId}`);
+}
+
+export async function updateSurahKeteranganAction(
+  formData: FormData
+): Promise<void> {
+  await requireSession(["USER", "ADMIN", "SUPERADMIN"]);
+  const scoreId = String(formData.get("scoreId") ?? "");
+  const reportId = String(formData.get("reportId") ?? "");
+  const keterangan = String(formData.get("keterangan") ?? "").trim();
+  if (!scoreId || !reportId) return;
+
+  await prisma.surahScore.update({
+    where: { id: scoreId },
+    data: { keterangan: keterangan || null },
+  });
+
   revalidatePath("/dashboard/input-nilai");
   revalidatePath("/dashboard/rapor");
   revalidatePath(`/dashboard/rapor/${reportId}`);

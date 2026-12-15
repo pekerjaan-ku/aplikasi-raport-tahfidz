@@ -1,11 +1,11 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
 const connectionString =
   process.env.DATABASE_URL ??
-  "mysql://root:LAbib@localhost:3306/raport_tahfidz_mi";
+  "mysql://root:@localhost:3306/raport_tahfidz_mi";
 
 const adapter = new PrismaMariaDb(connectionString);
 const prisma = new PrismaClient({ adapter });

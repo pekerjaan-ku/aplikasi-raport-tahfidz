@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
 const globalForPrisma = globalThis as unknown as {
@@ -8,7 +8,7 @@ const globalForPrisma = globalThis as unknown as {
 function createPrismaClient() {
   const connectionString =
     process.env.DATABASE_URL ??
-    "mysql://root:LAbib@localhost:3306/raport_tahfidz_mi";
+    "mysql://root:@localhost:3306/raport_tahfidz_mi";
 
   const adapter = new PrismaMariaDb(connectionString);
   return new PrismaClient({

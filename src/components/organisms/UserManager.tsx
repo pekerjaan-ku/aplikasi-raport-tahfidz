@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useActionState, useState } from "react";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 import { Eye, Pencil, Save, Trash2, UserPlus, X } from "lucide-react";
 import {
   deleteUserAction,

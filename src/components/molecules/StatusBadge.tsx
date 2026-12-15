@@ -1,4 +1,4 @@
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 import { MemphisBadge } from "@/components/atoms/MemphisBadge";
 import { ROLE_LABELS } from "@/lib/tahfidz-utils";
 

@@ -14,6 +14,8 @@ interface PrintableRaporProps {
     tilawahCatatan: string;
     tahfidzRataRata: number;
     tahfidzPredikat: string;
+    tahfidzPendapatan: number;
+    tahfidzTargetSurat: number;
     tasmiTanggal: string;
     tasmiJuz: string;
     tasmiNilai: number;
@@ -21,6 +23,7 @@ interface PrintableRaporProps {
     rataRataAkhir: number;
     predikatAkhir: string;
     adabPredikat: string;
+    adabCatatan: string;
     santri: {
       nisn: string;
       nama: string;
@@ -40,11 +43,11 @@ interface PrintableRaporProps {
     };
     surahItems: Array<{
       id: string;
-      urutan: number;
       juz: number;
       namaSurah: string;
       nilai: number;
       predikat: string;
+      keterangan: string | null;
     }>;
   };
 }
@@ -174,17 +177,15 @@ export function PrintableRapor({ report }: PrintableRaporProps) {
 
         {/* B. Materi Tahfizh */}
         <div className="mb-5">
-          <div className="flex items-center justify-between mb-2">
-            <h2 className="font-bold">B. Materi Tahfizh</h2>
-            <span className="font-bold text-xs">
-              JUZ : {report.tasmiJuz || "30"}
-            </span>
-          </div>
+          <h2 className="font-bold mb-2">B. Materi Tahfizh</h2>
           <table className="w-full border-2 border-black border-collapse">
             <thead>
               <tr className="bg-[#06D6A0] print:bg-gray-100 border-b-2 border-black">
                 <th className="p-2 border-r-2 border-black w-12 text-center">
                   No
+                </th>
+                <th className="p-2 border-r-2 border-black text-center w-16">
+                  Juz
                 </th>
                 <th className="p-2 border-r-2 border-black text-left">
                   Surat (Capaian Hafalan)
@@ -192,13 +193,18 @@ export function PrintableRapor({ report }: PrintableRaporProps) {
                 <th className="p-2 border-r-2 border-black text-center w-20">
                   Nilai
                 </th>
-                <th className="p-2 text-center w-36">Predikat</th>
+                <th className="p-2 border-r-2 border-black text-center w-32">
+                  Predikat
+                </th>
+                <th className="p-2 text-left">
+                  Keterangan Ustadz/Ustadzah
+                </th>
               </tr>
             </thead>
             <tbody>
               {report.surahItems.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="p-3 text-center text-gray-500">
+                  <td colSpan={6} className="p-3 text-center text-gray-500">
                     Belum ada surat tahfidz yang dinilai.
                   </td>
                 </tr>
@@ -208,13 +214,21 @@ export function PrintableRapor({ report }: PrintableRaporProps) {
                     <td className="p-1.5 border-r-2 border-black text-center">
                       {idx + 1}
                     </td>
+                    <td className="p-1.5 border-r-2 border-black text-center font-mono font-bold">
+                      {item.juz}
+                    </td>
                     <td className="p-1.5 border-r-2 border-black">
                       {item.namaSurah}
                     </td>
                     <td className="p-1.5 border-r-2 border-black text-center font-mono font-bold">
                       {item.nilai}
                     </td>
-                    <td className="p-1.5 text-center">{item.predikat}</td>
+                    <td className="p-1.5 border-r-2 border-black text-center">
+                      {item.predikat}
+                    </td>
+                    <td className="p-1.5 text-xs leading-relaxed align-top">
+                      {item.keterangan || "-"}
+                    </td>
                   </tr>
                 ))
               )}
@@ -222,45 +236,99 @@ export function PrintableRapor({ report }: PrintableRaporProps) {
           </table>
         </div>
 
-        {/* C. TASMI' & Rekap */}
+        {/* C. Nilai Tasmi' */}
+        <div className="mb-5">
+          <h2 className="font-bold mb-2">C. Nilai Tasmi&apos;</h2>
+          <table className="w-full border-2 border-black border-collapse">
+            <thead>
+              <tr className="bg-[#FFD166] print:bg-gray-100 border-b-2 border-black text-left">
+                <th className="p-2 border-r-2 border-black w-40">Tanggal</th>
+                <th className="p-2 border-r-2 border-black w-32">Juz</th>
+                <th className="p-2 border-r-2 border-black w-32">Nilai</th>
+                <th className="p-2">Predikat</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-black">
+                <td className="p-2 border-r-2 border-black">
+                  {report.tasmiTanggal}
+                </td>
+                <td className="p-2 border-r-2 border-black font-mono font-bold">
+                  {report.tasmiJuz}
+                </td>
+                <td className="p-2 border-r-2 border-black font-mono font-bold">
+                  {report.tasmiNilai}
+                </td>
+                <td className="p-2">{report.tasmiPredikat}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* D. Nilai Tahfidz */}
+        <div className="mb-5">
+          <h2 className="font-bold mb-2">D. Nilai Tahfidz</h2>
+          <table className="w-full border-2 border-black border-collapse">
+            <thead>
+              <tr className="bg-[#06D6A0] print:bg-gray-100 border-b-2 border-black text-left">
+                <th className="p-2 border-r-2 border-black w-48">
+                  Pendapatan / Target Surat
+                </th>
+                <th className="p-2 border-r-2 border-black w-32">
+                  Rata-rata Tahfidz
+                </th>
+                <th className="p-2 border-r-2 border-black w-32">
+                  Predikat Tahfidz
+                </th>
+                <th className="p-2 border-r-2 border-black w-32">
+                  Rata-rata Akhir
+                </th>
+                <th className="p-2">Predikat Akhir</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-black">
+                <td className="p-2 border-r-2 border-black font-mono font-bold">
+                  {report.tahfidzPendapatan} / {report.tahfidzTargetSurat}
+                </td>
+                <td className="p-2 border-r-2 border-black font-mono font-bold">
+                  {report.tahfidzRataRata}
+                </td>
+                <td className="p-2 border-r-2 border-black">
+                  {report.tahfidzPredikat}
+                </td>
+                <td className="p-2 border-r-2 border-black font-mono font-bold">
+                  {report.rataRataAkhir}
+                </td>
+                <td className="p-2">{report.predikatAkhir}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* E. Adab */}
         <div className="mb-6">
-          <h2 className="font-bold mb-2">C. TASMI&apos;</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 border-2 border-black p-3 rounded-lg">
-            <div>
-              <p>
-                Tanggal: <strong>{report.tasmiTanggal}</strong>
-              </p>
-              <p>
-                Juz: <strong>{report.tasmiJuz}</strong>
-              </p>
-              <p>
-                Nilai: <strong>{report.tasmiNilai}</strong>
-              </p>
-              <p>
-                Predikat: <strong>{report.tasmiPredikat}</strong>
-              </p>
-            </div>
-            <div className="flex flex-col justify-center sm:items-center border-t sm:border-t-0 sm:border-l border-black pt-2 sm:pt-0 sm:pl-3">
-              <p>
-                Nilai Tahfidz: <strong>{report.tahfidzRataRata}</strong>
-              </p>
-              <p>
-                Nilai Tasmi&apos;: <strong>{report.tasmiNilai}</strong>
-              </p>
-              <p>
-                Rata-rata: <strong>{report.rataRataAkhir}</strong>
-              </p>
-              <p>
-                Predikat: <strong>{report.predikatAkhir}</strong>
-              </p>
-            </div>
-            <div className="flex flex-col justify-center sm:items-center border-t sm:border-t-0 sm:border-l border-black pt-2 sm:pt-0 sm:pl-3">
-              <p className="text-xs uppercase font-bold">Adab</p>
-              <p className="text-2xl font-bold font-mono">
-                {report.adabPredikat}
-              </p>
-            </div>
-          </div>
+          <h2 className="font-bold mb-2">E. Adab</h2>
+          <table className="w-full border-2 border-black border-collapse">
+            <thead>
+              <tr className="bg-[#FFD166] print:bg-gray-100 border-b-2 border-black text-left">
+                <th className="p-2 border-r-2 border-black w-32">Predikat</th>
+                <th className="p-2">
+                  Keterangan Ustadz/Ustadzah (Musyrif Halaqoh)
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-black align-top">
+                <td className="p-2 border-r-2 border-black text-center text-2xl font-bold font-mono">
+                  {report.adabPredikat}
+                </td>
+                <td className="p-2 text-xs leading-relaxed">
+                  {report.adabCatatan || "-"}
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         {/* Tanggal & 4 Tanda Tangan sesuai CSV */}

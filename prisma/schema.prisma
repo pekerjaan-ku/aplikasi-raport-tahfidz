@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -24,6 +25,8 @@ model User {
   updatedAt    DateTime @updatedAt
 
   halaqohs Halaqoh[] @relation("UstadzHalaqoh")
+
+  @@map("user")
 }
 
 model SchoolReportConfig {
@@ -39,6 +42,8 @@ model SchoolReportConfig {
   updatedAt        DateTime @updatedAt
 
   reports TahfidzReport[]
+
+  @@map("schoolreportconfig")
 }
 
 model Halaqoh {
@@ -53,6 +58,8 @@ model Halaqoh {
   ustadz  User?           @relation("UstadzHalaqoh", fields: [ustadzId], references: [id], onDelete: SetNull)
   santris Santri[]
   reports TahfidzReport[]
+
+  @@map("halaqoh")
 }
 
 // 17 kolom Data Siswa sesuai CSV
@@ -67,7 +74,7 @@ model Santri {
   umur            String?
   status          String   @default("Aktif")
   jenisKelamin    String   @default("Laki-laki")
-  alamat          String?  @db.Text
+  alamat          String? @db.Text
   noTelepon       String?
   kebutuhanKhusus String?
   disabilitas     String?
@@ -81,6 +88,8 @@ model Santri {
 
   halaqoh Halaqoh?        @relation(fields: [halaqohId], references: [id], onDelete: SetNull)
   reports TahfidzReport[]
+
+  @@map("santri")
 }
 
 // Gabungan A. Tilawah, B. Nilai Tahfidz, C. Nilai Tasmi', dan Absensi & Adab sesuai CSV
@@ -122,33 +131,38 @@ model TahfidzReport {
   predikatAkhir String @default("-")
 
   // Absensi (Ijin, Sakit, Alfa) & Adab (SB / B / PB)
-  absenIjin   Int    @default(0)
-  absenSakit  Int    @default(0)
-  absenAlfa   Int    @default(0)
+  absenIjin    Int    @default(0)
+  absenSakit   Int    @default(0)
+  absenAlfa    Int    @default(0)
   adabPredikat String @default("B")
-  adabCatatan String @db.Text
+  adabCatatan  String @db.Text
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   santri     Santri             @relation(fields: [santriId], references: [id], onDelete: Cascade)
   config     SchoolReportConfig @relation(fields: [configId], references: [id], onDelete: Cascade)
-  halaqoh    Halaqoh?           @relation(fields: [halaqohId], references: [id], onDelete: SetNull)
+  halaqoh    Halaqoh?          @relation(fields: [halaqohId], references: [id], onDelete: SetNull)
   surahItems SurahScore[]
 
   @@unique([santriId, configId])
+
+  @@map("tahfidzreport")
 }
 
 // Nilai per-surat untuk B. Nilai Tahfidz dan/atau C. Tasmi'
 model SurahScore {
-  id        String @id @default(cuid())
-  reportId  String
-  kategori  String @default("TAHFIDZ") // TAHFIDZ | TASMI
-  urutan    Int    @default(1)
-  juz       Int    @default(30)
-  namaSurah String
-  nilai     Int    @default(0)
-  predikat  String @default("-")
+  id         String  @id @default(cuid())
+  reportId   String
+  kategori   String  @default("TAHFIDZ") // TAHFIDZ | TASMI
+  urutan     Int     @default(1)
+  juz        Int     @default(30)
+  namaSurah  String
+  nilai      Int     @default(0)
+  predikat   String  @default("-")
+  keterangan String? @db.Text
 
   report TahfidzReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@map("surahscore")
 }

@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, requireSession } from "@/lib/auth";
-import type { Role } from "@prisma/client";
+import type { Role } from "@/generated/prisma/enums";
 import type { ActionResult } from "./config";
 
 export async function upsertUserAction(
