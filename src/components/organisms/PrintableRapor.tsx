@@ -363,22 +363,6 @@ export function PrintableRapor({ report }: PrintableRaporProps) {
             <p className="font-bold">(__________________)</p>
           </div>
         </div>
-
-        {/* Keterangan Predikat Penilaian Tahfidz */}
-        <div className="border-t-2 border-dashed border-gray-400 pt-3 text-xs text-gray-700">
-          <p className="font-bold mb-1">
-            Keterangan Predikat Penilaian Tahfidz:
-          </p>
-          <p>
-            <strong>Mumtaz (90–100):</strong> Hafalan sangat lancar, makhrajul
-            huruf tepat, tajwid sangat baik. •{" "}
-            <strong>Jayyid Jiddan (80–89):</strong> Hafalan lancar, makhrajul
-            huruf &amp; tajwid baik. • <strong>Jayyid (70–79):</strong> Hafalan
-            cukup baik, perlu peningkatan rutin. •{" "}
-            <strong>Maqbul (&lt;70):</strong> Perlu bimbingan dan pengulangan
-            intensif.
-          </p>
-        </div>
       </article>
     </div>
   );
